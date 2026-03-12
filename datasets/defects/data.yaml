@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 7
+names: ['bubbling', 'delamination', 'imprint_on_surface', 'missing_edges', 'missing_top_face', 'plywood_sheet', 'warping']
+
+roboflow:
+  workspace: fyp-lfwm7
+  project: fyp-defect-identification
+  version: 9
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/fyp-lfwm7/fyp-defect-identification/dataset/9
