@@ -1,0 +1,19 @@
+===== MULTI-LABEL METRICS =====
+Hamming Loss: 0.2187
+Subset Accuracy: 0.2682
+Macro F1: 0.4906
+Weighted F1: 0.5032
+
+===== SINGLE-LABEL EQUIVALENT =====
+                    precision    recall  f1-score   support
+
+          bubbling     0.4675    0.5809    0.5180       136
+      delamination     0.6818    0.3571    0.4688        42
+imprint_on_surface     0.3333    0.6557    0.4420        61
+     missing_edges     0.3455    0.3654    0.3551        52
+  missing_top_face     0.6842    0.2806    0.3980       139
+           warping     0.6869    0.7391    0.7120        92
+
+          accuracy                         0.4981       522
+         macro avg     0.5332    0.4965    0.4823       522
+      weighted avg     0.5533    0.4981    0.4912       522

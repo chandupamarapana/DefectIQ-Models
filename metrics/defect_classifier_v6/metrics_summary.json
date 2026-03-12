@@ -1,0 +1,43 @@
+{
+  "version": "v6",
+  "model": "EfficientNet-B2",
+  "multi_label": true,
+  "dataset_size": 1052,
+  "eval_size": 522,
+  "training_phases": {
+    "phase1": {
+      "epochs": 10,
+      "final_loss": 0.28154643828218634
+    },
+    "phase2": {
+      "epochs": 15,
+      "final_loss": 0.21969529128435886
+    },
+    "phase3": {
+      "epochs": 10,
+      "final_loss": 0.19968299714453291
+    }
+  },
+  "metrics_no_tta": {
+    "hamming_loss": 0.23371647509578544,
+    "subset_accuracy": 0.19348659003831417,
+    "macro_f1": 0.48024582159623574,
+    "weighted_f1": 0.49616834159065204
+  },
+  "metrics_with_tta": {
+    "hamming_loss": 0.2222222222222222,
+    "subset_accuracy": 0.20689655172413793,
+    "macro_f1": 0.48683068799307055,
+    "weighted_f1": 0.5066166756466858
+  },
+  "image_level_accuracy": 87.87878787878788,
+  "config": {
+    "focal_gamma": 2.0,
+    "label_smoothing": 0.05,
+    "dropout": 0.4,
+    "cutmix_alpha": 1.0,
+    "mixup_alpha": 0.2,
+    "overlap_iou_threshold": 0.3,
+    "conf_threshold": 0.5
+  }
+}

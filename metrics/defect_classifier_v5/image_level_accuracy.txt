@@ -1,0 +1,1 @@
+Image-level Top-2 defect presence accuracy: 81.40%

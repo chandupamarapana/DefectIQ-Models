@@ -1,0 +1,3 @@
+Image-level Top-2 defect presence accuracy: 87.88%
+Total images evaluated: 165
+Correctly identified: 145

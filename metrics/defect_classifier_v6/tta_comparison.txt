@@ -1,0 +1,8 @@
+===== TTA vs No-TTA Comparison =====
+
+              Metric     No TTA   With TTA      Delta
+-------------------------------------------------------
+        Hamming Loss     0.2337     0.2222   -0.0115
+     Subset Accuracy     0.1935     0.2069 +   0.0134
+            Macro F1     0.4802     0.4868 +   0.0066
+         Weighted F1     0.4962     0.5066 +   0.0104

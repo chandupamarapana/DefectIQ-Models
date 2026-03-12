@@ -1,0 +1,29 @@
+{
+  "version": "v7_lenet",
+  "model": "lenet",
+  "multi_label": true,
+  "dataset_size": 1052,
+  "eval_size": 522,
+  "total_epochs": 30,
+  "metrics_no_tta": {
+    "hamming_loss": 0.38665389527458494,
+    "subset_accuracy": 0.0038314176245210726,
+    "macro_f1": 0.3401808323541129,
+    "weighted_f1": 0.3508055107679421,
+    "macro_precision": 0.3165547388748557,
+    "macro_recall": 0.6938769229060259
+  },
+  "metrics_with_tta": {
+    "hamming_loss": 0.3895274584929757,
+    "subset_accuracy": 0.009578544061302681,
+    "macro_f1": 0.34617471838147695,
+    "weighted_f1": 0.35988120602819806
+  },
+  "config": {
+    "image_size": 224,
+    "batch_size": 16,
+    "label_smoothing": 0.05,
+    "overlap_iou_threshold": 0.3,
+    "conf_threshold": 0.5
+  }
+}

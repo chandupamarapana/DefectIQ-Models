@@ -1,0 +1,29 @@
+{
+  "version": "v7_alexnet",
+  "model": "alexnet",
+  "multi_label": true,
+  "dataset_size": 1052,
+  "eval_size": 522,
+  "total_epochs": 30,
+  "metrics_no_tta": {
+    "hamming_loss": 0.21871008939974457,
+    "subset_accuracy": 0.2681992337164751,
+    "macro_f1": 0.49057339954163615,
+    "weighted_f1": 0.5032261503985727,
+    "macro_precision": 0.4366366999561799,
+    "macro_recall": 0.6307052656688851
+  },
+  "metrics_with_tta": {
+    "hamming_loss": 0.2164750957854406,
+    "subset_accuracy": 0.2720306513409962,
+    "macro_f1": 0.4882522939017238,
+    "weighted_f1": 0.5055269196817296
+  },
+  "config": {
+    "image_size": 224,
+    "batch_size": 16,
+    "label_smoothing": 0.05,
+    "overlap_iou_threshold": 0.3,
+    "conf_threshold": 0.5
+  }
+}
