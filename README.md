@@ -1,85 +1,45 @@
-# DefectIQ – Model Training & Machine Learning Pipeline
+# DefectIQ – Machine Learning Models
 
 Machine learning models and training pipelines used for **DEFECT IQ**, a computer vision system designed to detect **post-manufactured plywood defects** using deep learning.
 
-**Dataset Size:** 650 images
-**Models Tested:** 4 CNN architectures
-**Best Performing Model:** Modified EfficientNet-B2
+Dataset Size: **650 images**
+Models Tested: **4 CNN architectures**
+Final Model: **EfficientNet-B2 (Modified)**
 
 ---
 
 # Project Overview
 
-**DefectIQ** is a near real-time **computer vision inspection system** designed to automatically detect plywood defects after manufacturing.
+DefectIQ is a **computer vision inspection system** designed to automatically detect defects in plywood sheets after the manufacturing process.
 
-The system captures **two perspectives of plywood sheets**:
+The system analyzes plywood images captured from the factory environment and identifies common production defects using **deep learning classification models**.
 
-- Top View (≈45° angle)
-- Side View
-
-Images are analyzed using deep learning models to identify defects.
-Detected defects are then linked to a **knowledge base** that explains possible manufacturing causes and suggests corrective actions.
+Detected defects are later connected to a **knowledge base** to help explain possible manufacturing causes and recommend corrective actions.
 
 This repository contains:
 
-- Model training scripts
+- Machine learning model implementations
 - Dataset preprocessing pipeline
-- Training experiments
-- Model architecture implementations
-- Trained model weights
-
----
-
-# Problem Statement
-
-Manual plywood inspection in factories suffers from several problems:
-
-- Human fatigue
-- Inconsistent inspection quality
-- Slow inspection process
-- Difficulty identifying small defects
-
-Many automated systems focus on **raw wood inspection**, but very few systems analyze **post-manufactured plywood defects**.
-
-**DefectIQ addresses this gap by providing:**
-
-- Automated defect detection
-- Dual-view inspection
-- Deep learning based classification
-- Explainable defect reasoning
+- Data augmentation methods
+- Training scripts
+- Evaluation metrics and visualization tools
 
 ---
 
 # Defect Classes
 
-The model classifies plywood image patches into **7 classes**.
+The system detects **six types of plywood defects**.
 
-| Class            | Description                       |
-| ---------------- | --------------------------------- |
-| plywood_sheet    | Normal plywood surface            |
-| bubbling         | Surface bubble defects            |
-| delamination     | Separation between plywood layers |
-| warping          | Structural bending of plywood     |
-| imprint          | Machine imprint marks             |
-| missing_edge     | Broken or missing plywood edges   |
-| missing_top_face | Missing top veneer layer          |
+| Defect             | Description                                       |
+| ------------------ | ------------------------------------------------- |
+| bubbling           | Surface bubble defects caused by trapped moisture |
+| delamination       | Separation between plywood layers                 |
+| imprint_on_surface | Machine imprint marks on plywood surface          |
+| missing_edges      | Broken or missing edges                           |
+| missing_top_face   | Top veneer layer missing                          |
+| warping            | Structural bending of plywood                     |
 
-Some defects appear only in certain views:
-
-**Top View Defects**
-
-- bubbling
-- delamination
-- imprint
-- missing_top_face
-
-**Side View Defects**
-
-- warping
-
-**Both Views**
-
-- missing_edge
+The dataset originally contained **7 classes from Roboflow**, but the **normal plywood class was removed**, leaving only defect classes for classification.
 
 ---
 
@@ -87,180 +47,281 @@ Some defects appear only in certain views:
 
 The dataset was collected from a **real plywood manufacturing environment**.
 
-Two types of images are captured:
+Total dataset size:
 
-- **Top-view images** for detecting surface defects
-- **Side-view images** for detecting structural defects
+**650 annotated images**
 
-### Dataset Details
+Annotations were created using **YOLO bounding box format**.
 
-- Total images: **650**
-- Annotation format: **YOLO**
-- Images later converted into **training crops for classification**
+The dataset is organized into:
 
-The dataset includes examples of all defined defect classes and normal plywood surfaces.
+```
+datasets/defects
+ ├── train
+ ├── valid
+ └── test
+```
 
----
+Each split contains:
 
-# Dataset Processing Pipeline
-
-The dataset is prepared using the following steps:
-
-1. Capture plywood images from factory environment
-2. Annotate defects using YOLO bounding boxes
-3. Convert bounding boxes into training crops
-4. Apply data augmentation
-5. Train classification models
+```
+images/
+labels/
+```
 
 ---
 
-# Crop Generation
+# Dataset Preprocessing
 
-Training images are generated from YOLO annotations.
+The training pipeline converts **YOLO bounding box annotations into defect image crops**.
 
-Steps:
+### Crop Generation Pipeline
 
-1. Load image and annotation file
-2. Convert normalized YOLO coordinates to pixel values
-3. Expand bounding boxes to capture surrounding context
-4. Extract defect patches for classification training
+1. Load plywood image
+2. Read YOLO annotation file
+3. Convert normalized bounding box coordinates into pixel coordinates
+4. Expand bounding boxes by **35%** to capture surrounding context
+5. Extract image crops containing the defect
+6. Assign labels for classification
+
+---
+
+# Multi-Label Annotation Strategy
+
+Real-world plywood defects can **overlap physically**.
+
+For example:
+
+- Delamination + Warping
+- Bubbling + Delamination
+
+To capture this behaviour, the dataset pipeline supports **multi-label classification**.
+
+### Process
+
+1. Each crop receives a **primary label** from its bounding box.
+2. The algorithm checks **overlap with other defect boxes**.
+3. If overlap **IoU ≥ 0.3**, additional labels are assigned.
+
+This produces **multi-hot label vectors** for training.
+
+Example:
+
+```
+[delamination, warping] → [0,1,0,0,0,1]
+```
 
 ---
 
 # Data Augmentation
 
-To improve generalization, the following augmentations are applied:
+To improve model generalization, multiple augmentation techniques are applied during training.
+
+### Image Augmentations
 
 - Random resized crop
-- Horizontal flipping
+- Horizontal flip
+- Vertical flip
+- Random rotation (±15°)
 - Color jitter
-- Image normalization (ImageNet statistics)
+- Random grayscale
+- Gaussian blur
+- Random erasing (coarse dropout)
 
-Validation data uses deterministic preprocessing only.
-
----
-
-# Model Training Experiments
-
-Multiple deep learning models were trained and evaluated during development.
-
-Four different CNN architectures were tested.
+Images are normalized using **ImageNet statistics**.
 
 ---
 
-## Version 1 – EfficientNet-B2 (Baseline)
+# Advanced Regularization
 
-The initial model used **EfficientNet-B2** with transfer learning.
+Two advanced augmentation strategies are applied during training.
 
-Characteristics:
+### MixUp
 
-- Pretrained on ImageNet
-- Input size: 224 × 224
-- Custom classification head
+MixUp blends two training images:
 
-This model served as the **baseline model**.
+```
+image = λ * imageA + (1 − λ) * imageB
+```
 
----
+Labels are blended accordingly.
 
-## Version 2 – Modified EfficientNet-B2
+### CutMix
 
-An improved version of EfficientNet-B2 was created by adding **additional fully connected layers** to enhance feature learning.
+CutMix replaces a random image region with a patch from another image and mixes labels proportionally.
 
-Enhancements include:
+These methods help improve:
 
-- Additional dense layers
-- Regularization
-- Improved representation of plywood defect patterns
-
-This model achieved the **best performance**.
+- generalization
+- robustness
+- training stability
 
 ---
 
-## Version 3 – AlexNet
+# Model Architecture
 
-The classic **AlexNet architecture** was tested to evaluate performance of a traditional deep CNN on the plywood dataset.
+The final model uses **EfficientNet-B2**.
 
-Characteristics:
+EfficientNet was selected because it provides strong performance while maintaining reasonable computational efficiency.
 
-- Deep convolutional architecture
-- Strong feature extraction capability
+The classifier head was modified to support **multi-label classification**.
+
+Architecture:
+
+```
+EfficientNet-B2 Backbone
+        ↓
+Dropout (0.4)
+        ↓
+Fully Connected Layer
+        ↓
+Sigmoid Output (6 defect classes)
+```
 
 ---
 
-## Version 4 – LeNet
+# Loss Function
 
-A lightweight **LeNet CNN** was implemented for comparison.
+The model uses **Focal Binary Cross Entropy Loss**.
+
+This improves learning for **rare defects** by focusing more on difficult examples.
+
+Features:
+
+- Focal loss (γ = 2)
+- Class imbalance weighting
+- Label smoothing
+
+---
+
+# Training Strategy
+
+Training is performed in **three progressive phases**.
+
+---
+
+## Phase 1 – Train Classification Head
+
+Backbone is frozen.
+
+Only the final classifier layers are trained.
 
 Purpose:
 
-- Compare lightweight models with deeper architectures
-- Evaluate computational efficiency
+- learn defect classification features
+- stabilize the model
 
 ---
 
-# Final Model Selection
+## Phase 2 – Partial Fine Tuning
 
-After evaluating all architectures, the **Modified EfficientNet-B2 model produced the best results**, balancing:
+The **last 3 EfficientNet blocks** are unfrozen.
 
-- Accuracy
-- Generalization
-- Feature extraction capability
+Discriminative learning rates are used:
 
-This model is used in the final **DefectIQ inference pipeline**.
+- backbone LR: lower
+- classifier LR: higher
 
----
-
-# Inference Pipeline
-
-The system uses a **sliding window classification approach**.
-
-### Sliding Window Detection
-
-Parameters:
-
-- Window size: 300 × 300
-- Stride: 200
-
-Each window is independently classified by the trained model.
+CutMix and MixUp are enabled during this phase.
 
 ---
 
-### Confidence Filtering
+## Phase 3 – Deep Fine Tuning
 
-Predictions are filtered using:
+The **last 5 backbone blocks** are unfrozen.
 
-- Top-2 prediction probabilities
-- Confidence threshold: **0.35**
+This allows deeper features to adapt to the plywood defect dataset.
 
----
-
-### Non-Maximum Suppression
-
-Overlapping detections are reduced using **Non-Maximum Suppression (NMS)** to retain only the most confident predictions.
+Learning rate is reduced further for stable fine-tuning.
 
 ---
 
-# Defect Reasoning System
+# Learning Rate Scheduling
 
-DefectIQ includes a **knowledge-based reasoning system**.
+The training uses **Cosine Annealing with Warm Restarts**.
 
-Each detected defect is linked to:
+Benefits:
 
-- Possible manufacturing causes
-- Recommended corrective actions
+- smoother convergence
+- better escape from local minima
+- improved training stability
 
-Example:
+---
+
+# Evaluation Metrics
+
+The model is evaluated using **multi-label classification metrics**.
+
+Metrics include:
+
+- Hamming Loss
+- Subset Accuracy
+- Macro F1 Score
+- Weighted F1 Score
+- Precision
+- Recall
+
+---
+
+# Additional Evaluation Methods
+
+### Image-Level Accuracy
+
+Defects are aggregated across crops to determine if a defect is detected within an entire image.
+
+---
+
+### Co-Occurrence Analysis
+
+The system generates a **defect co-occurrence matrix** to analyze which defects frequently appear together.
+
+This helps understand real-world manufacturing defect relationships.
+
+---
+
+# Test Time Augmentation (TTA)
+
+During inference, predictions are averaged across **multiple augmented views**.
+
+Transformations include:
+
+- horizontal flip
+- vertical flip
+- brightness change
+- resized crop
+
+This improves prediction stability.
+
+---
+
+# Model Explainability
+
+The system uses **Grad-CAM** to visualize which image regions influenced model predictions.
+
+Grad-CAM generates heatmaps highlighting defect areas that contributed to the classification result.
+
+These visualizations help validate that the model focuses on **actual defect regions** rather than background features.
+
+---
+
+# Repository Structure
 
 ```
-{
- "delamination": {
-   "cause": "Insufficient adhesive bonding between plywood layers",
-   "recommendation": "Check glue spread rate and hot press pressure"
- }
-}
+DefectIQ-Models
+│
+├── datasets
+│
+├── models
+│   └── defect_classifier_v6
+│
+├── metrics
+│
+├── training
+│
+├── preprocessing
+│
+└── README.md
 ```
-
-This provides **explainable AI feedback for factory operators**.
 
 ---
 
@@ -274,43 +335,14 @@ Machine Learning
 - NumPy
 - Scikit-learn
 
-Backend
+Visualization
 
-- Flask REST API
+- Matplotlib
+- Seaborn
 
-Frontend
+Explainability
 
-- React
-
-Dataset Tools
-
-- Roboflow
-- YOLO annotation format
-
----
-
-# Repository Structure
-
-```
-DefectIQ-Models
-│
-├── training
-│   ├── train_model.py
-│
-├── preprocessing
-│   └── crop_generator.py
-│
-├── models
-│   └── trained_models
-│
-├── notebooks
-│
-├── reasons.json
-│
-├── requirements.txt
-│
-└── README.md
-```
+- Grad-CAM
 
 ---
 
@@ -319,19 +351,20 @@ DefectIQ-Models
 Planned improvements include:
 
 - Larger dataset collection
-- Improved defect localization
-- Real-time camera integration
-- Edge deployment for factory environments
-- Performance optimization
+- Real-time factory camera integration
+- Object detection models for full-image inference
+- Edge device deployment
+- Mobile inspection applications
 
 ---
 
 # Author
 
-**Chandupa Marapana**
+Chandupa Marapana
 BEng (Hons) Software Engineering
 IIT – University of Westminster
 
 Final Year Project – 2026
 
-Project: **DEFECT IQ – Plywood Defect Detection System**
+Project Title:
+**DefectIQ – A Computer Vision System for Detecting Post-Manufactured Plywood Defects**
